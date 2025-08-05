@@ -339,6 +339,68 @@ body {
     color: #38b2ac;
 }
 
+#rich-editor code {
+    background-color: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    color: #e53e3e;
+}
+
+#rich-editor p {
+    margin: 12px 0;
+    line-height: 1.6;
+}
+
+#rich-editor p:first-child {
+    margin-top: 0;
+}
+
+#rich-editor p:last-child {
+    margin-bottom: 0;
+}
+
+#rich-editor strong {
+    font-weight: 600;
+}
+
+#rich-editor em {
+    font-style: italic;
+}
+
+#rich-editor table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#rich-editor th,
+#rich-editor td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#rich-editor th {
+    background-color: #f7fafc;
+    font-weight: 600;
+    color: #2d3748;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+#rich-editor tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+#rich-editor tbody tr:last-child td {
+    border-bottom: none;
+}
+
 .editor-footer {
     padding: 8px 20px;
     border-top: 1px solid #e2e8f0;

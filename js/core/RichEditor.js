@@ -255,7 +255,18 @@ export class RichEditor {
 
         const range = this.currentSelection.range;
         range.deleteContents();
-        range.insertNode(document.createTextNode(newText));
+        
+        // Convert text to HTML with proper formatting
+        const htmlContent = this.convertTextToHTML(newText);
+        
+        // Create a document fragment to insert properly formatted HTML
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = htmlContent;
+        
+        // Insert all nodes from the temp div
+        while (tempDiv.firstChild) {
+            range.insertNode(tempDiv.firstChild);
+        }
         
         // Clear selection and update
         window.getSelection().removeAllRanges();
@@ -264,20 +275,36 @@ export class RichEditor {
 
     insertAtCursor(text) {
         this.editor.focus();
-        document.execCommand('insertText', false, text);
+        
+        // Convert text to HTML with proper formatting
+        const htmlContent = this.convertTextToHTML(text);
+        document.execCommand('insertHTML', false, htmlContent);
+        
         this.handleInput();
     }
 
     replaceAllContent(newContent) {
-        this.setContent(newContent);
-        eventBus.emit('editor:content-changed', { content: newContent });
+        // Convert text to HTML with proper formatting if it's plain text
+        const htmlContent = typeof newContent === 'string' && !newContent.includes('<') 
+            ? this.convertTextToHTML(newContent) 
+            : newContent;
+            
+        this.setContent(htmlContent);
+        eventBus.emit('editor:content-changed', { content: htmlContent });
     }
 
     appendContent(content) {
         if (!this.editor) return;
         
+        // Convert content to HTML if it's plain text
+        const htmlContent = typeof content === 'string' && !content.includes('<') 
+            ? this.convertTextToHTML(content) 
+            : content;
+        
         const currentContent = this.getContent();
-        const newContent = currentContent + (currentContent ? '\n\n' : '') + content;
+        const separator = currentContent ? '<br><br>' : '';
+        const newContent = currentContent + separator + htmlContent;
+        
         this.setContent(newContent);
         eventBus.emit('editor:content-changed', { content: newContent });
         
@@ -317,14 +344,209 @@ export class RichEditor {
     }
 
     convertTextToHTML(text) {
-        // Convert plain text to HTML with basic formatting
-        return text
+        if (!text) return '';
+        
+        // First escape HTML entities
+        let html = text
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/\n\n/g, '</p><p>')
-            .replace(/\n/g, '<br>')
-            .replace(/^/, '<p>')
-            .replace(/$/, '</p>');
+            .replace(/>/g, '&gt;');
+        
+        // Convert basic markdown formatting
+        html = html
+            // Headers: # ## ### (must be at start of line)
+            .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+            .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+            .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+            // Bold: **text** or __text__
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/__(.*?)__/g, '<strong>$1</strong>')
+            // Italic: *text* or _text_
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/_(.*?)_/g, '<em>$1</em>')
+            // Code inline: `code`
+            .replace(/`(.*?)`/g, '<code>$1</code>')
+            // Links: [text](url)
+            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+        
+        // Process tables first - handle markdown tables
+        html = this.processMarkdownTables(html);
+        
+        // Process lists - handle dash lists (- item)
+        html = this.processMarkdownLists(html);
+        
+        // Convert line breaks - handle multiple consecutive line breaks as paragraph breaks
+        const paragraphs = html.split(/\n\s*\n/);
+        
+        // Process each paragraph
+        const processedParagraphs = paragraphs.map(paragraph => {
+            // Skip if it's already a list, header, or table
+            if (paragraph.includes('<ul>') || paragraph.includes('<h1>') || 
+                paragraph.includes('<h2>') || paragraph.includes('<h3>') ||
+                paragraph.includes('<table>')) {
+                return paragraph;
+            }
+            
+            // Convert single line breaks within paragraphs to <br>
+            const lines = paragraph.split('\n').map(line => line.trim()).filter(line => line);
+            if (lines.length === 0) return '';
+            
+            // Join lines with <br> and wrap in <p>
+            return '<p>' + lines.join('<br>') + '</p>';
+        }).filter(p => p);
+        
+        return processedParagraphs.join('');
+    }
+
+    processMarkdownLists(text) {
+        const lines = text.split('\n');
+        const result = [];
+        let inList = false;
+        let lastIndent = -1;
+        
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            
+            // Check if line is a list item (starts with - and space)
+            const listMatch = line.match(/^(\s*)-\s+(.+)$/);
+            
+            if (listMatch) {
+                const indentation = listMatch[1].length;
+                const content = listMatch[2];
+                
+                if (!inList) {
+                    // Start first list
+                    result.push('<ul>');
+                    inList = true;
+                    lastIndent = indentation;
+                } else if (indentation > lastIndent) {
+                    // Nested list - add a new ul inside the last li
+                    // First, we need to modify the last added li to contain the ul
+                    const lastIndex = result.length - 1;
+                    if (result[lastIndex].startsWith('<li>') && result[lastIndex].endsWith('</li>')) {
+                        const lastContent = result[lastIndex].slice(4, -5); // Remove <li> and </li>
+                        result[lastIndex] = `<li>${lastContent}<ul>`;
+                    }
+                    lastIndent = indentation;
+                } else if (indentation < lastIndent) {
+                    // Going back to higher level
+                    result.push('</ul></li>');
+                    lastIndent = indentation;
+                }
+                
+                result.push(`<li>${content}</li>`);
+            } else {
+                // Not a list item - close any open list
+                if (inList) {
+                    // Close any nested lists first
+                    if (lastIndent > 0) {
+                        result.push('</ul></li>');
+                    }
+                    result.push('</ul>');
+                    inList = false;
+                    lastIndent = -1;
+                }
+                result.push(line);
+            }
+        }
+        
+        // Close any remaining open list
+        if (inList) {
+            if (lastIndent > 0) {
+                result.push('</ul></li>');
+            }
+            result.push('</ul>');
+        }
+        
+        return result.join('\n');
+    }
+
+    processMarkdownTables(text) {
+        const lines = text.split('\n');
+        const result = [];
+        let inTable = false;
+        let tableRows = [];
+        
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            
+            // Check if line looks like a table row (contains | and has content)
+            const isTableRow = line.includes('|') && line.length > 2 && !line.match(/^\s*\|[\s\-\|]*\|\s*$/);
+            const isSeparatorRow = line.match(/^\s*\|[\s\-\|]*\|\s*$/);
+            
+            if (isTableRow) {
+                if (!inTable) {
+                    inTable = true;
+                    tableRows = [];
+                }
+                // Parse the row - handle both |col|col| and col|col formats
+                let cells;
+                if (line.startsWith('|') && line.endsWith('|')) {
+                    // Standard format: |col1|col2|
+                    cells = line.slice(1, -1).split('|').map(cell => cell.trim());
+                } else {
+                    // Alternative format: col1|col2
+                    cells = line.split('|').map(cell => cell.trim());
+                }
+                
+                // Filter out empty cells
+                cells = cells.filter(cell => cell.length > 0);
+                
+                if (cells.length > 0) {
+                    tableRows.push(cells);
+                }
+            } else if (isSeparatorRow && inTable) {
+                // Skip separator rows (|-----|-----|)
+                continue;
+            } else {
+                // Not a table row - if we were in a table, process it
+                if (inTable && tableRows.length > 0) {
+                    result.push(this.buildHtmlTable(tableRows));
+                    inTable = false;
+                    tableRows = [];
+                }
+                if (line.length > 0) {
+                    result.push(line);
+                }
+            }
+        }
+        
+        // Handle table at end of text
+        if (inTable && tableRows.length > 0) {
+            result.push(this.buildHtmlTable(tableRows));
+        }
+        
+        return result.join('\n');
+    }
+
+    buildHtmlTable(rows) {
+        if (rows.length === 0) return '';
+        
+        let html = '<table>';
+        
+        // First row is header
+        if (rows.length > 0) {
+            html += '<thead><tr>';
+            rows[0].forEach(cell => {
+                html += `<th>${cell}</th>`;
+            });
+            html += '</tr></thead>';
+        }
+        
+        // Remaining rows are body
+        if (rows.length > 1) {
+            html += '<tbody>';
+            for (let i = 1; i < rows.length; i++) {
+                html += '<tr>';
+                rows[i].forEach(cell => {
+                    html += `<td>${cell}</td>`;
+                });
+                html += '</tr>';
+            }
+            html += '</tbody>';
+        }
+        
+        html += '</table>';
+        return html;
     }
 }
