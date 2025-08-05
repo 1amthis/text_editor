@@ -1,0 +1,24 @@
+{
+  "name": "scribe-ai-editor",
+  "version": "1.0.0",
+  "description": "Scribe - Assistant d'Écriture IA avec agents personnalisés",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "./start-server.sh",
+    "start": "node server.js",
+    "stop": "pkill -f 'node server.js' || echo 'No server running'",
+    "restart": "npm run stop && sleep 1 && npm start",
+    "install-deps": "npm install",
+    "test": "curl http://localhost:3001/api/health"
+  },
+  "dependencies": {
+    "ai": "^4.0.54",
+    "@ai-sdk/openai": "^1.0.66",
+    "@ai-sdk/anthropic": "^1.0.55",
+    "express": "^4.18.2"
+  },
+  "keywords": ["text-editor", "llm", "ai", "vercel-ai-sdk"],
+  "author": "",
+  "license": "MIT"
+}

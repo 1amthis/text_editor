@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scribe - Assistant d'Écriture IA</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="scribe-app">
+        <!-- Three-column layout -->
+        <div class="scribe-layout">
+            <!-- Left Column - Documents -->
+            <aside class="documents-panel">
+                <div class="documents-header">
+                    <button id="new-scribe" class="new-scribe-btn">
+                        <span class="plus-icon">+</span>
+                        Nouveau Scribe
+                    </button>
+                </div>
+                <div class="documents-search">
+                    <input type="text" id="document-search" placeholder="Rechercher un document...">
+                </div>
+                <div class="documents-list" id="documents-list">
+                    <!-- Documents will be dynamically added here -->
+                </div>
+            </aside>
+
+            <!-- Central Column - Editor -->
+            <main class="editor-panel">
+                <div class="editor-header">
+                    <div class="editor-actions">
+                        <button id="toggle-docs-panel" class="panel-toggle" title="Basculer panneau documents (Ctrl+Shift+D)">📂</button>
+                        <button id="focus-mode-btn" class="focus-mode-btn" title="Mode focus - écriture sans distraction (Ctrl+\)">🎯</button>
+                        <button id="toggle-ai-panel" class="panel-toggle" title="Basculer assistant IA (Ctrl+Shift+A)">🤖</button>
+                    </div>
+                </div>
+                <div class="editor-toolbar">
+                    <div class="format-group">
+                        <select id="heading-select">
+                            <option value="p">Paragraphe</option>
+                            <option value="h1">Titre 1</option>
+                            <option value="h2">Titre 2</option>
+                            <option value="h3">Titre 3</option>
+                        </select>
+                    </div>
+                    <div class="format-group">
+                        <button id="bold-btn" title="Gras"><strong>B</strong></button>
+                        <button id="italic-btn" title="Italique"><em>I</em></button>
+                        <button id="underline-btn" title="Souligné"><u>U</u></button>
+                        <button id="strikethrough-btn" title="Barré"><s>S</s></button>
+                    </div>
+                    <div class="format-group">
+                        <button id="bullet-list-btn" title="Liste à puces">•</button>
+                        <button id="numbered-list-btn" title="Liste numérotée">1.</button>
+                    </div>
+                    <div class="format-group">
+                        <button id="link-btn" title="Lien">🔗</button>
+                    </div>
+                </div>
+                <div class="editor-content">
+                    <div id="rich-editor" contenteditable="true" 
+                         placeholder="Commencez à écrire ou collez votre texte...">
+                    </div>
+                    <div id="inline-suggestions" class="inline-suggestions-container hidden">
+                        <!-- Inline AI suggestions will appear here -->
+                    </div>
+                </div>
+                <div class="editor-footer">
+                    <span id="char-count">0 caractères</span>
+                    <span id="word-count">0 mots</span>
+                </div>
+            </main>
+
+            <!-- Right Column - AI Assistant -->
+            <aside class="ai-panel">
+                <div class="ai-header">
+                    <h3>Assistant IA</h3>
+                    <button id="ai-settings" title="Paramètres IA">⚙️</button>
+                </div>
+                
+                <div class="ai-custom-input">
+                    <textarea id="custom-instruction" 
+                              placeholder="Donnez une instruction personnalisée à l'IA..."
+                              rows="3"></textarea>
+                    <button id="execute-custom" class="ai-action-btn">Exécuter</button>
+                </div>
+
+                <div class="ai-actions">
+                    <div class="ai-primary-action">
+                        <button id="primary-ai-btn" class="primary-ai-button" data-action="improve">
+                            <span class="action-icon">✨</span>
+                            <span class="action-text">Améliorer le texte</span>
+                        </button>
+                        <div class="ai-dropdown">
+                            <button id="more-actions-btn" class="dropdown-toggle" title="Plus d'actions">⋯</button>
+                            <div id="actions-dropdown" class="dropdown-menu hidden">
+                                <button class="dropdown-item" data-action="correct">📝 Tout corriger</button>
+                                <button class="dropdown-item" data-action="concise">✂️ Rendre concis</button>
+                                <button class="dropdown-item" data-action="expand">📝 Rallonger</button>
+                                <button class="dropdown-item" data-action="bullets">• Bullet points</button>
+                                <button class="dropdown-item" data-action="email">📧 Format email</button>
+                                <button class="dropdown-item" data-action="simplify">💡 Vulgariser</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ai-agents">
+                    <div class="agents-header">
+                        <h4>Agents Personnalisés</h4>
+                        <button id="create-agent" class="create-agent-btn-mini" title="Créer un agent">+</button>
+                    </div>
+                    <div id="custom-agents" class="custom-agents-list">
+                        <!-- Custom agents will be dynamically added here -->
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
+
+    <!-- AI Settings Modal -->
+    <div id="ai-settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Paramètres IA</h3>
+                <button id="close-settings">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>Fournisseur :</label>
+                    <select id="llm-provider">
+                        <option value="openai">OpenAI</option>
+                        <option value="anthropic">Anthropic Claude</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Clé API :</label>
+                    <input type="password" id="api-key" placeholder="Entrez votre clé API">
+                    <button id="save-api-key" class="primary-btn">Sauvegarder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Creation Modal -->
+    <div id="agent-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Créer un Nouvel Agent</h3>
+                <button id="close-agent-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>Nom de l'agent :</label>
+                    <input type="text" id="agent-name" placeholder="Ex: Mise en forme de notes">
+                </div>
+                <div class="setting-group">
+                    <label>Instruction :</label>
+                    <textarea id="agent-prompt" 
+                              placeholder="Décrivez ce que l'agent doit faire..." 
+                              rows="4"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button id="save-agent" class="primary-btn">Sauvegarder</button>
+                    <button id="cancel-agent">Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Scribe Modular Scripts -->
+    <script type="module" src="js/core/EventBus.js"></script>
+    <script type="module" src="js/core/RichEditor.js"></script>
+    <script type="module" src="js/core/DocumentManager.js"></script>
+    <script type="module" src="js/ai/AIService.js"></script>
+    <script type="module" src="js/ai/AIPanel.js"></script>
+    <script type="module" src="js/ai/AgentManager.js"></script>
+    <script type="module" src="js/ui/KeyboardShortcuts.js"></script>
+    <script type="module" src="js/ui/DiffViewer.js"></script>
+    <script type="module" src="js/ui/InlineSuggestions.js"></script>
+    <script type="module" src="js/scribe-app.js"></script>
+</body>
+</html>
