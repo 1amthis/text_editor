@@ -52,24 +52,11 @@ This runs a simple curl health check against the running server.
 - **AIService.js**: LLM API integration with provider management
 - **AIPanel.js**: Right-column AI assistant with standard actions and custom instructions
 - **AgentManager.js**: Custom agent creation, management, and execution system
-- **CommandPalette.js**: Command palette for quick AI actions and navigation
-- **InlineComment.js**: Inline commenting and AI suggestions within text
-- **QuickActions.js**: Fast AI actions on selected text
-- **SuggestionBubble.js**: Contextual AI suggestions and tooltips
 
 #### UI Modules (`js/ui/`)
 - **KeyboardShortcuts.js**: Global keyboard shortcuts for all operations
 - **DiffViewer.js**: Side-by-side diff viewing for AI-generated changes
-- **StatusBar.js**: Bottom status bar with document stats and AI status
-
-#### Core Modules (`js/core/`)
-- **EventBus.js**: Central event system for modular communication
-- **DocumentManager.js**: Document management with search, creation, and persistence
-- **RichEditor.js**: WYSIWYG editor with formatting toolbar and content operations
-- **Editor.js**: Additional editor functionality and text manipulation
-
-#### File Management (`js/file/`)
-- **FileManager.js**: File system operations and document persistence
+- **InlineSuggestions.js**: Inline AI suggestions and tooltips
 
 #### Main Application
 - **scribe-app.js**: Main application bootstrapper that coordinates all modules
@@ -96,10 +83,7 @@ This runs a simple curl health check against the running server.
 - **Escape**: Close all modals and overlays
 
 ### AI Operations
-- **Ctrl+Space**: AI suggestions at cursor
-- **Ctrl+K**: Quick AI actions overlay
-- **Ctrl+E**: Custom AI instruction
-- **Ctrl+/**: Comment selection with AI
+- **Ctrl+/**: Quick AI action on selection
 
 ### Editor Operations
 - **Ctrl+D**: Select next occurrence
@@ -118,14 +102,12 @@ This runs a simple curl health check against the running server.
 The AI system is designed around the three-column workflow with multiple interaction modes:
 
 1. **Right-Column Assistant**: All AI interactions happen in the dedicated right panel
-2. **Command Palette**: Ctrl+E opens a command palette for custom AI instructions
-3. **Quick Actions**: Ctrl+K provides fast access to common transformations (improve, fix grammar, summarize, translate, etc.)
-4. **Inline Comments**: Ctrl+/ adds AI-powered comments and suggestions inline
-5. **Personal Agents**: User-created prompts for recurring tasks with one-click execution
-6. **Suggestion Bubbles**: Contextual AI suggestions and tooltips appear while editing
-7. **Diff Viewer**: Side-by-side comparison of original and AI-generated content
-8. **Preview Workflow**: AI results appear in a preview panel with multiple application options
-9. **Smart Context**: AI automatically considers both document content and selected text
+2. **Custom Instructions**: Free-form AI commands for specific text operations
+3. **Personal Agents**: User-created prompts for recurring tasks with one-click execution
+4. **Inline Suggestions**: Contextual AI suggestions and tooltips appear while editing
+5. **Diff Viewer**: Side-by-side comparison of original and AI-generated content
+6. **Preview Workflow**: AI results appear in a preview panel with multiple application options
+7. **Smart Context**: AI automatically considers both document content and selected text
 
 ## API Configuration
 
@@ -155,28 +137,21 @@ This allows modules to be loosely coupled and easily testable.
 ├── start-server.sh     # Development server script
 ├── package.json        # Dependencies and scripts
 ├── CLAUDE.md          # This documentation
+├── README.md          # Project documentation
 └── js/                # Modular frontend code
-    ├── app.js         # Additional app initialization
     ├── scribe-app.js  # Main application coordinator
     ├── core/          # Core functionality
     │   ├── EventBus.js        # Event system
     │   ├── DocumentManager.js # Document management
-    │   ├── RichEditor.js      # WYSIWYG editor
-    │   └── Editor.js          # Additional editor features
+    │   └── RichEditor.js      # WYSIWYG editor
     ├── ai/            # AI-powered features
     │   ├── AIService.js       # LLM integration
     │   ├── AIPanel.js         # Right-column AI assistant
-    │   ├── AgentManager.js    # Custom agent system
-    │   ├── CommandPalette.js  # Command palette
-    │   ├── InlineComment.js   # Inline AI comments
-    │   ├── QuickActions.js    # Quick AI actions
-    │   └── SuggestionBubble.js # AI suggestion tooltips
-    ├── ui/            # User interface components
-    │   ├── KeyboardShortcuts.js # Global shortcuts
-    │   ├── DiffViewer.js      # Diff visualization
-    │   └── StatusBar.js       # Status bar
-    └── file/          # File management
-        └── FileManager.js     # File system operations
+    │   └── AgentManager.js    # Custom agent system
+    └── ui/            # User interface components
+        ├── KeyboardShortcuts.js # Global shortcuts
+        ├── DiffViewer.js      # Diff visualization
+        └── InlineSuggestions.js # Inline AI suggestions
 ```
 
 ## Development Philosophy

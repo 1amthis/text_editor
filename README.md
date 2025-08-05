@@ -24,10 +24,7 @@ Scribe est un assistant d'écriture intelligent qui intègre l'IA directement da
 - `Escape` : Fermer toutes les modales et overlays
 
 #### Opérations IA
-- `Ctrl+Space` : Suggestions IA au curseur
-- `Ctrl+K` : Overlay d'actions rapides IA
-- `Ctrl+E` : Instruction IA personnalisée
-- `Ctrl+/` : Commenter la sélection avec IA
+- `Ctrl+/` : Action IA rapide sur la sélection
 
 #### Opérations Éditeur
 - `Ctrl+D` : Sélectionner l'occurrence suivante
@@ -87,21 +84,16 @@ npm test
 - **EventBus.js** : Système d'événements central pour la communication modulaire
 - **DocumentManager.js** : Gestion de documents avec recherche, création et persistance
 - **RichEditor.js** : Éditeur WYSIWYG avec barre d'outils de formatage
-- **Editor.js** : Fonctionnalités d'éditeur supplémentaires
 
 #### Modules IA (`js/ai/`)
 - **AIService.js** : Intégration d'API LLM avec gestion de fournisseurs
 - **AIPanel.js** : Assistant IA de colonne droite avec actions standard
 - **AgentManager.js** : Système de création, gestion et exécution d'agents personnalisés
-- **CommandPalette.js** : Palette de commandes pour actions IA rapides
-- **InlineComment.js** : Commentaires inline et suggestions IA
-- **QuickActions.js** : Actions IA rapides sur le texte sélectionné
-- **SuggestionBubble.js** : Suggestions IA contextuelles et tooltips
 
 #### Modules UI (`js/ui/`)
 - **KeyboardShortcuts.js** : Raccourcis clavier globaux
 - **DiffViewer.js** : Visualisation de diff côte à côte
-- **StatusBar.js** : Barre de statut avec statistiques de document
+- **InlineSuggestions.js** : Suggestions IA inline et tooltips
 
 ## Configuration des Modèles IA
 
